@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đề Thi Thử ĐGNL - Môn Toán</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            startup: {
+                typeset: false // We will manually typeset after rendering content
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        /* Custom scrollbar for better aesthetics */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .mjx-chtml { font-size: 110% !important; } /* Make math slightly larger */
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans h-screen overflow-hidden flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-blue-600 text-white shadow-md p-4 flex justify-between items-center z-10 relative">
+        <div>
+            <h1 class="text-xl font-bold">Đề Thi Thử ĐGNL - Môn Toán</h1>
+            <p class="text-sm text-blue-100 mt-1">Gồm 30 câu (Từ câu 61 đến câu 90) - Mỗi câu 1 điểm</p>
+        </div>
+        <button id="submitBtn" onclick="submitTest()" class="bg-white text-blue-600 px-6 py-2 rounded-lg font-semibold shadow hover:bg-blue-50 transition duration-200">
+            Nộp Bài
+        </button>
+    </header>
+
+    <!-- Main Content -->
+    <div class="flex flex-1 overflow-hidden">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="w-24 md:w-64 bg-white border-r shadow-sm flex flex-col h-full z-0">
+            <div class="p-4 border-b font-semibold text-center md:text-left text-slate-600 hidden md:block">
+                Danh sách câu hỏi
+            </div>
+            <div class="flex-1 overflow-y-auto p-4">
+                <div id="questionGrid" class="grid grid-cols-1 md:grid-cols-4 gap-2">
+                    <!-- Grid buttons injected by JS -->
+                </div>
+            </div>
+        </aside>
+
+        <!-- Question Area -->
+        <main class="flex-1 bg-slate-50 overflow-y-auto p-4 md:p-8 relative">
+            <div id="quizContainer" class="max-w-4xl mx-auto bg-white rounded-xl shadow-sm border border-slate-200 p-6 md:p-10 mb-20">
+                <!-- Content injected by JS -->
+            </div>
+            
+            <!-- Bottom Navigation -->
+            <div id="bottomNav" class="absolute bottom-0 left-0 right-0 bg-white border-t p-4 flex justify-center gap-4 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-10">
+                <button onclick="prevQuestion()" class="px-6 py-2 bg-slate-200 text-slate-700 rounded hover:bg-slate-300 transition font-medium">Câu trước</button>
+                <button onclick="nextQuestion()" class="px-6 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 transition font-medium">Câu tiếp theo</button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Results Modal (Hidden by default) -->
+    <div id="resultModal" class="fixed inset-0 bg-black/60 flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col">
+            <div class="p-6 text-center border-b">
+                <h2 class="text-3xl font-bold text-slate-800">Kết Quả Bài Làm</h2>
+                <p class="text-lg text-slate-600 mt-2">Điểm của bạn: <span id="scoreText" class="font-bold text-blue-600 text-2xl"></span> / 30</p>
+            </div>
+            <div id="resultDetails" class="p-6 overflow-y-auto flex-1 space-y-4 bg-slate-50">
+                <!-- Results injected by JS -->
+            </div>
+            <div class="p-4 border-t flex justify-end bg-white rounded-b-2xl">
+                <button onclick="closeModalAndReview()" class="px-6 py-2 bg-slate-200 text-slate-800 rounded-lg hover:bg-slate-300 font-medium mr-3">Xem lại bài</button>
+                <button onclick="location.reload()" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium">Làm lại</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Database of Questions
+        const questions = [
+            {
+                num: 61,
+                intro: "",
+                text: String.raw`Cho $A=\{x \in \mathbb{N} | x < 7\}$; $B=\{1;2;3;6;7;8\}$. Xác định tập hợp sau: $A \cap B$`,
+                options: [
+                    String.raw`$\{0;1;2;3;4;5;6;7;8\}$`,
+                    String.raw`$\{1;2;3;6\}$`,
+                    String.raw`$\emptyset$`,
+                    String.raw`$\{0;4;5\}$`
+                ],
+                correctIndex: 1
+            },
+            {
+                num: 62,
+                intro: "",
+                text: String.raw`Cho hàm số $y=\frac{-2x-3}{x+1}$ (C), chọn phát biểu đúng`,
+                options: [
+                    String.raw`Hàm số luôn nghịch biến trên các khoảng xác định.`,
+                    String.raw`Hàm số luôn đồng biến trên $\mathbb{R}$.`,
+                    String.raw`Hàm số có tập xác định $\mathbb{R} \setminus \{1\}$.`,
+                    String.raw`Hàm số luôn đồng biến trên các khoảng xác định.`
+                ],
+                correctIndex: 3
+            },
+            {
+                num: 63,
+                intro: "",
+                text: String.raw`Trong không gian Oxyz, cho mặt phẳng (P): $x-2y-3z+1=0$. Một vectơ pháp tuyến của mặt phẳng (P) có tọa độ là?`,
+                options: [
+                    String.raw`$(1;2;3)$`,
+                    String.raw`$(1;-2;3)$`,
+                    String.raw`$(1;2;-3)$`,
+                    String.raw`$(1;-2;-3)$`
+                ],
+                correctIndex: 3
+            },
+            {
+                num: 64,
+                intro: "",
+                text: String.raw`Trong không gian với hệ tọa độ Oxyz, cho ba vecto $\vec{a}=2\vec{i}+3\vec{j}-5\vec{k}$, $\vec{b}=-3\vec{j}+4\vec{k}$, $\vec{c}=-\vec{i}-2\vec{j}$. Khẳng định nào sau đây đúng?`,
+                options: [
+                    String.raw`$\vec{a}=(2;3;-5)$, $\vec{b}=(-3;4;0)$, $\vec{c}=(-1;-2;0)$`,
+                    String.raw`$\vec{a}=(2;3;-5)$, $\vec{b}=(-3;4;0)$, $\vec{c}=(0;-2;0)$`,
+                    String.raw`$\vec{a}=(2;3;-5)$, $\vec{b}=(0;-3;4)$, $\vec{c}=(-1;-2;0)$`,
+                    String.raw`$\vec{a}=(2;3;-5)$, $\vec{b}=(1;-3;4)$, $\vec{c}=(-1;-2;1)$`
+                ],
+                correctIndex: 2
+            },
+            {
+                num: 65,
+                intro: "",
+                text: String.raw`Nguyên hàm của hàm số $f(x)=\frac{x}{(1+x)^5}$ là`,
+                options: [
+                    String.raw`$F(x)=-\frac{1}{3(x+1)^3}+C$`,
+                    String.raw`$F(x)=\frac{1}{4(x+1)^4}+C$`,
+                    String.raw`$F(x)=\frac{1}{3(x+1)^3}-\frac{1}{4(x+1)^4}+C$`,
+                    String.raw`$F(x)=\frac{1}{4(x+1)^4}-\frac{1}{3(x+1)^3}+C$`
+                ],
+                correctIndex: 3
+            },
+            {
+                num: 66,
+                intro: "",
+                text: String.raw`Một lớp có 40 học sinh, trong đó có 20 học sinh nam và 20 học sinh nữ. Số cách chọn một ban cán sự lớp 4 người, trong đó có ít nhất một học sinh nữ là`,
+                options: [
+                    String.raw`$C_{40}^4$`,
+                    String.raw`$C_{20}^2+C_{20}^2$`,
+                    String.raw`$C_{20}^3+C_{20}^1$`,
+                    String.raw`$C_{40}^4-C_{20}^4$`
+                ],
+                correctIndex: 3
+            },
+            {
+                num: 67,
+                intro: String.raw`<strong>Sử dụng thông tin dưới đây trả lời câu hỏi từ 67 đến 69:</strong><br>Trong không gian với hệ tọa độ Oxyz, cho năm điểm tạo thành một hình chóp có đáy là tứ giác với $A(0;0;3)$, $B(2;-1;0)$, $C(3;2;4)$, $D(1;3;5)$, $E(4;2;1)$.`,
+                text: String.raw`Giá trị tích có hướng $[\vec{AB},\vec{AD}]$ bằng bao nhiêu?`,
+                options: [
+                    String.raw`$(-7;7;-7)$`,
+                    String.raw`$(7;-7;7)$`,
+                    String.raw`$(1;-1;1)$`,
+                    String.raw`$(-1;1;-1)$`
+                ],
+                correctIndex: 1
+            },
+            {
+                num: 68,
+                intro: "",
+                text: String.raw`Nhận định nào sau đây đúng?`,
+                options: [
+                    String.raw`$AB=AC=AD$`,
+                    String.raw`$AB=AC=AE$`,
+                    String.raw`$AB=AE=AD$`,
+                    String.raw`$AB=AE$`
+                ],
+                correctIndex: 0
+            },
+            {
+                num: 69,
+                intro: "",
+                text: String.raw`Đỉnh của hình chóp tương ứng với 5 điểm trên là`,
+                options: [
+                    String.raw`Điểm C`,
+                    String.raw`Điểm A`,
+                    String.raw`Điểm B`,
+                    String.raw`Điểm D`
+                ],
+                correctIndex: 1
+            },
+            {
+                num: 70,
+                intro: String.raw`<strong>Sử dụng thông tin dưới đây trả lời câu hỏi từ 70 đến 71:</strong><br>Cho đồ thị hàm số $y=f(x)=x^4-2(2m+1)x^2+8$.`,
+                text: String.raw`Giá trị cực đại của hàm số khi $m=0$ là`,
+                options: [
+                    String.raw`$5$`,
+                    String.raw`$6$`,
+                    String.raw`$7$`,
+                    String.raw`$8$`
+                ],
+                correctIndex: 3
+            },
+            {
+                num: 71,
+                intro: "",
+                text: String.raw`Có tất cả bao nhiêu giá trị nguyên của $m$ trên miền $[-10;10]$ để hàm số $y=f(x)$ có ba điểm cực trị?`,
+                options: [
+                    String.raw`$20$`,
+                    String.raw`$11$`,
+                    String.raw`$10$`,
+                    String.raw`$9$`
+                ],
+                correctIndex: 1
+            },
+            {
+                num: 72,
+                intro: String.raw`<strong>Sử dụng thông tin dưới đây trả lời câu hỏi từ 72 đến 73:</strong><br>Một vườn thú ghi lại tuổi thọ (đơn vị: năm) của 20 con hổ và thu được kết quả như bảng số liệu.`,
+                img: "72.png",
+                text: String.raw`Nhóm chứa tứ phân vị thứ nhất là`,
+                options: [
+                    String.raw`$[14;15)$`,
+                    String.raw`$[15;16)$`,
+                    String.raw`$[16;17)$`,
+                    String.raw`$[17;18)$`
+                ],
+                correctIndex: 2
+            },
+            {
+                num: 73,
+                intro: "",
+                text: String.raw`Khoảng biến thiên của mẫu số liệu ghép nhóm này là`,
+                options: [
+                    String.raw`$4$`,
+                    String.raw`$5$`,
+                    String.raw`$6$`,
+                    String.raw`$7$`
+                ],
+                correctIndex: 1
+            },
+            {
+                num: 74,
+                intro: String.raw`<strong>Sử dụng thông tin dưới đây trả lời câu hỏi từ 74 đến 75:</strong><br>Nhân ngày Quốc tế Thiếu nhi 1-6, một rạp chiếu phim phục vụ các khán giả của một bộ phim hoạt hình. Vé được bán ra có hai loại: loại 1 (dành cho trẻ từ 6-13 tuổi): 50 000 đồng/vé; loại 2 (dành cho người trên 13 tuổi): 100 000 đồng/vé. Người ta tính toán rằng, để không phải bù lỗ thì số tiền vé thu được ở rạp chiếu phim này phải đạt tối thiểu 20 triệu đồng.`,
+                text: String.raw`Gọi số lượng vé loại 1 bán được là x (vé) và số lượng vé loại 2 bán được là y (vé) $(x,y \in \mathbb{N}^*)$. Các số nguyên không âm x và y thỏa mãn điều kiện gì để số tiền bán vé thu được đạt tối thiểu 20 triệu đồng?`,
+                options: [
+                    String.raw`$50x+100y \ge 40000$ (nghìn đồng).`,
+                    String.raw`$50x+100y \ge 30000$ (đồng).`,
+                    String.raw`$x+2y \ge 400$ (nghìn đồng).`,
+                    String.raw`$5x+10y \ge 100$ (đồng).`
+                ],
+                correctIndex: 2
+            },
+            {
+                num: 75,
+                intro: "",
+                text: String.raw`Nếu số tiền bán vé thu được nhỏ hơn 20 triệu đồng thì x và y thỏa mãn điều kiện gì?`,
+                options: [
+                    String.raw`$50x+100y \ge 20000$ (nghìn đồng).`,
+                    String.raw`$50x+100y > 20000$ (nghìn đồng).`,
+                    String.raw`$50x+100y < 20000$ (nghìn đồng).`,
+                    String.raw`$50x+100y \le 20000$ (nghìn đồng).`
+                ],
+                correctIndex: 2
+            },
+            {
+                num: 76,
+                intro: String.raw`<strong>Sử dụng thông tin dưới đây trả lời câu hỏi từ 76 đến 77:</strong><br>Cho $F(x)=x^2$ là một nguyên hàm của hàm số $f(x)e^{2x}$.`,
+                text: String.raw`Hàm số $f(x)$ là`,
+                options: [
+                    String.raw`$f(x)=\frac{2x}{e^{2x}}$`,
+                    String.raw`$f(x)=\frac{x}{e^{2x}}$`,
+                    String.raw`$f(x)=\frac{x}{e^{x}}$`,
+                    String.raw`$f(x)=\frac{x}{2e^{2x}}$`
+                ],
+                correctIndex: 0
+            },
+            {
+                num: 77,
+                intro: "",
+                text: String.raw`Hàm số $f'(x)$ là`,
+                options: [
+                    String.raw`$\frac{2-4x}{e^{2x}}$`,
+                    String.raw`$\frac{2-4x}{e^{x}}$`,
+                    String.raw`$\frac{2-x}{e^{2x}}$`,
+                    String.raw`$\frac{2x}{e^{2x}}$`
+                ],
+                correctIndex: 0
+            },
+            {
+                num: 78,
+                intro: String.raw`<strong>Sử dụng thông tin dưới đây trả lời câu hỏi từ 78 đến 80:</strong><br>Bạn An có 2 cuốn sách môn Toán, 3 cuốn sách môn Vật lí, 3 cuốn sách môn Hoá học, các cuốn sách đôi một khác nhau. Giá sách của bạn An chỉ có 1 hàng gồm 3 ngăn liền nhau.`,
+                text: String.raw`Số cách xếp 2 cuốn sách môn Toán trong một ngăn là`,
+                options: [ String.raw`$1$`, String.raw`$2$`, String.raw`$3$`, String.raw`$4$` ],
+                correctIndex: 1
+            },
+            {
+                num: 79,
+                intro: "",
+                text: String.raw`Số cách xếp 3 cuốn sách môn Hoá học trong một ngăn là bao nhiêu?`,
+                options: [ String.raw`$2$`, String.raw`$4$`, String.raw`$6$`, String.raw`$8$` ],
+                correctIndex: 2
+            },
+            {
+                num: 80,
+                intro: "",
+                text: String.raw`Số cách xếp các cuốn sách sao cho mỗi ngăn chỉ có một môn là bao nhiêu?`,
+                options: [ String.raw`$432$`, String.raw`$433$`, String.raw`$466$`, String.raw`$428$` ],
+                correctIndex: 0
+            },
+            {
+                num: 81,
+                intro: String.raw`<strong>Sử dụng thông tin dưới đây trả lời câu hỏi từ 81 đến 82:</strong><br>Cho cấp số cộng $(u_n)$ có số hạng đầu $u_1=\frac{3}{2}$ công sai $d=\frac{1}{2}$.`,
+                text: String.raw`Công thức cho số hạng tổng quát là?`,
+                options: [
+                    String.raw`$u_n=1+\frac{n}{3}$`,
+                    String.raw`$u_n=1+\frac{n}{2}$`,
+                    String.raw`$u_n=\frac{3n}{2}$`,
+                    String.raw`$u_n=\frac{4n}{3}+2$`
+                ],
+                correctIndex: 1
+            },
+            {
+                num: 82,
+                intro: "",
+                text: String.raw`Tổng 100 số hạng đầu của cấp số cộng $(u_n)$ bằng`,
+                options: [ String.raw`$2060$`, String.raw`$2625$`, String.raw`$2070$`, String.raw`$2075$` ],
+                correctIndex: 1
+            },
+            {
+                num: 83,
+                intro: String.raw`<strong>Sử dụng thông tin dưới đây trả lời câu hỏi từ 83 đến 84:</strong><br>Trong không gian với hệ tọa độ Oxyz, cho mặt phẳng (P): $2x+2y-z+4=0$ và các điểm $A(2;1;2)$, $B(3;-2;2)$. Điểm M thuộc mặt phẳng (P) sao cho các đường thẳng MA, MB luôn tạo với mặt phẳng (P) các góc bằng nhau. Biết rằng điểm M luôn thuộc đường tròn (C) cố định.`,
+                text: String.raw`Khoảng cách từ điểm B đến mặt phẳng (P) là`,
+                options: [
+                    String.raw`$\frac{2}{3}$`,
+                    String.raw`$\frac{4}{3}$`,
+                    String.raw`$2$`,
+                    String.raw`$3$`
+                ],
+                correctIndex: 1
+            },
+            {
+                num: 84,
+                intro: "",
+                text: String.raw`Hệ thức liên hệ giữa MA và MB là`,
+                options: [ String.raw`$MA=2MB$`, String.raw`$MA=3MB$`, String.raw`$MA=4MB$`, String.raw`$MA=MB$` ],
+                correctIndex: 0
+            },
+            {
+                num: 85,
+                intro: String.raw`<strong>Sử dụng thông tin dưới đây trả lời câu hỏi từ 85 đến 87:</strong><br>Cho hình chóp S.ABC có $SA \perp (ABC)$, $AB \perp BC$, $SA=AB=a$, $AC=a\sqrt{3}$.`,
+                img: "85.png",
+                text: String.raw`Góc giữa đường thẳng SC và mặt phẳng (SAB) là góc`,
+                options: [ String.raw`$\widehat{CSA}$`, String.raw`$\widehat{SCA}$`, String.raw`$\widehat{CSB}$`, String.raw`$\widehat{SCB}$` ],
+                correctIndex: 2
+            },
+            {
+                num: 86,
+                intro: "",
+                text: String.raw`Giá trị $\tan \widehat{SCB}$ bằng bao nhiêu?`,
+                options: [ String.raw`$0$`, String.raw`$\sqrt{3}$`, String.raw`$\frac{\sqrt{3}}{3}$`, String.raw`$1$` ],
+                correctIndex: 3
+            },
+            {
+                num: 87,
+                intro: "",
+                text: String.raw`Góc giữa đường thẳng SC và mặt phẳng (SAB) bằng`,
+                options: [ String.raw`$30^\circ$`, String.raw`$45^\circ$`, String.raw`$60^\circ$`, String.raw`$90^\circ$` ],
+                correctIndex: 1
+            },
+            {
+                num: 88,
+                intro: String.raw`<strong>Sử dụng thông tin dưới đây trả lời câu hỏi từ 88 đến 90:</strong><br>Từ vị trí A người ta quan sát một cây cao. Biết $AH=4m$, $HB=20m$, $\widehat{BAC}=45^\circ$.`,
+                img: "88.png",
+                text: String.raw`Độ dài đoạn AB là bao nhiêu?`,
+                options: [ String.raw`$\sqrt{26}$`, String.raw`$2\sqrt{26}$`, String.raw`$3\sqrt{26}$`, String.raw`$4\sqrt{26}$` ],
+                correctIndex: 3
+            },
+            {
+                num: 89,
+                intro: "",
+                text: String.raw`$\sin \widehat{ABC}$ bằng bao nhiêu?`,
+                options: [
+                    String.raw`$\frac{5}{\sqrt{26}}$`,
+                    String.raw`$\frac{5}{2\sqrt{26}}$`,
+                    String.raw`$\frac{3}{\sqrt{26}}$`,
+                    String.raw`$\frac{4}{\sqrt{26}}$`
+                ],
+                correctIndex: 0
+            },
+            {
+                num: 90,
+                intro: "",
+                text: String.raw`Chiều cao của cây (làm tròn đến hàng phần mười) bằng`,
+                options: [ String.raw`$17,2m$`, String.raw`$17,4m$`, String.raw`$17,3m$`, String.raw`$17,6m$` ],
+                correctIndex: 2
+            }
+        ];
+
+        // State variables
+        let currentIndex = 0;
+        let userAnswers = new Array(questions.length).fill(null);
+        let isReviewMode = false;
+
+        // Labels for options
+        const labels = ['A', 'B', 'C', 'D'];
+
+        window.onload = () => {
+            initGrid();
+            renderQuestion();
+        };
+
+        function initGrid() {
+            const grid = document.getElementById('questionGrid');
+            grid.innerHTML = '';
+            questions.forEach((q, idx) => {
+                const btn = document.createElement('button');
+                btn.id = `grid-btn-${idx}`;
+                btn.innerText = q.num;
+                btn.className = `w-full aspect-square md:aspect-auto md:py-2 text-sm font-semibold rounded-md border transition flex items-center justify-center
+                    ${userAnswers[idx] !== null ? 'bg-blue-100 text-blue-700 border-blue-300' : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-50'}`;
+                btn.onclick = () => {
+                    currentIndex = idx;
+                    renderQuestion();
+                };
+                grid.appendChild(btn);
+            });
+            updateGridHighlights();
+        }
+
+        function updateGridHighlights() {
+            questions.forEach((q, idx) => {
+                const btn = document.getElementById(`grid-btn-${idx}`);
+                if (!btn) return;
+                
+                // Reset basic styles
+                btn.classList.remove('ring-2', 'ring-blue-500', 'ring-offset-1');
+                
+                // Color based on answer status
+                if (isReviewMode) {
+                    if (userAnswers[idx] === questions[idx].correctIndex) {
+                        btn.className = `w-full aspect-square md:aspect-auto md:py-2 text-sm font-semibold rounded-md border transition flex items-center justify-center bg-green-100 text-green-700 border-green-400`;
+                    } else if (userAnswers[idx] !== null) {
+                        btn.className = `w-full aspect-square md:aspect-auto md:py-2 text-sm font-semibold rounded-md border transition flex items-center justify-center bg-red-100 text-red-700 border-red-400`;
+                    } else {
+                        btn.className = `w-full aspect-square md:aspect-auto md:py-2 text-sm font-semibold rounded-md border transition flex items-center justify-center bg-white text-slate-400 border-slate-200`;
+                    }
+                } else {
+                    if (userAnswers[idx] !== null) {
+                        btn.classList.add('bg-blue-100', 'text-blue-700', 'border-blue-300');
+                        btn.classList.remove('bg-white', 'text-slate-500', 'border-slate-200');
+                    }
+                }
+
+                // Highlight active
+                if (idx === currentIndex) {
+                    btn.classList.add('ring-2', 'ring-blue-500', 'ring-offset-1');
+                }
+            });
+        }
+
+        function renderQuestion() {
+            const q = questions[currentIndex];
+            const container = document.getElementById('quizContainer');
+            
+            let html = '';
+            
+            // Intro text if available
+            if (q.intro) {
+                html += `<div class="bg-blue-50 text-blue-900 p-4 rounded-lg mb-6 border border-blue-100">${q.intro}</div>`;
+            }
+
+            // Image specifically for 72, 85, 88
+            if (q.img) {
+                html += `<div class="mb-6 flex justify-center"><img src="${q.img}" alt="Hình cho câu ${q.num}" class="max-w-full h-auto rounded shadow-sm border border-slate-200" onerror="this.style.display='none'"></div>`;
+            }
+
+            // Question text
+            html += `<h2 class="text-xl font-semibold text-slate-800 mb-6 leading-relaxed">
+                        <span class="text-blue-600 mr-2">Câu ${q.num}:</span> ${q.text}
+                     </h2>`;
+
+            // Options
+            html += `<div class="space-y-3">`;
+            q.options.forEach((opt, idx) => {
+                const isSelected = userAnswers[currentIndex] === idx;
+                let optionClass = `w-full text-left p-4 rounded-lg border-2 transition-all duration-200 flex items-center cursor-pointer `;
+                
+                if (isReviewMode) {
+                    if (idx === q.correctIndex) {
+                        optionClass += `bg-green-50 border-green-500 text-green-900`;
+                    } else if (isSelected && idx !== q.correctIndex) {
+                        optionClass += `bg-red-50 border-red-500 text-red-900`;
+                    } else {
+                        optionClass += `bg-white border-slate-200 text-slate-500 opacity-60`;
+                    }
+                } else {
+                    if (isSelected) {
+                        optionClass += `bg-blue-50 border-blue-500`;
+                    } else {
+                        optionClass += `bg-white border-slate-200 hover:border-blue-300 hover:bg-slate-50`;
+                    }
+                }
+
+                html += `
+                    <button onclick="selectOption(${idx})" class="${optionClass}" ${isReviewMode ? 'disabled' : ''}>
+                        <span class="w-8 h-8 flex-shrink-0 flex items-center justify-center rounded-full font-bold mr-4
+                            ${(isReviewMode && idx === q.correctIndex) ? 'bg-green-500 text-white' : 
+                              (isReviewMode && isSelected) ? 'bg-red-500 text-white' :
+                              isSelected ? 'bg-blue-500 text-white' : 'bg-slate-100 text-slate-600'}">
+                            ${labels[idx]}
+                        </span>
+                        <div class="flex-1 overflow-x-auto">${opt}</div>
+                    </button>
+                `;
+            });
+            html += `</div>`;
+
+            // Explanation in Review Mode
+            if (isReviewMode) {
+                 const isCorrect = userAnswers[currentIndex] === q.correctIndex;
+                 html += `
+                    <div class="mt-8 p-4 rounded-lg ${isCorrect ? 'bg-green-100 border border-green-300 text-green-800' : 'bg-red-100 border border-red-300 text-red-800'}">
+                        <p class="font-bold mb-1">${isCorrect ? '✅ Bạn đã trả lời đúng!' : '❌ Bạn đã trả lời sai!'}</p>
+                        <p>Đáp án đúng là: <strong>${labels[q.correctIndex]}</strong></p>
+                    </div>
+                 `;
+            }
+
+            container.innerHTML = html;
+            updateGridHighlights();
+            
+            // Re-run MathJax to process newly injected LaTeX
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                window.MathJax.typesetPromise([container]).catch((err) => console.log(err.message));
+            }
+        }
+
+        function selectOption(idx) {
+            if (isReviewMode) return;
+            userAnswers[currentIndex] = idx;
+            renderQuestion();
+            updateGridHighlights(); // Also update sidebar
+        }
+
+        function prevQuestion() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (currentIndex < questions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            }
+        }
+
+        function submitTest() {
+            if (isReviewMode) {
+                document.getElementById('resultModal').classList.remove('hidden');
+                return;
+            }
+
+            const answeredCount = userAnswers.filter(a => a !== null).length;
+            if (answeredCount < questions.length) {
+                const confirmSubmit = confirm(`Bạn mới làm ${answeredCount}/${questions.length} câu. Bạn có chắc chắn muốn nộp bài không?`);
+                if (!confirmSubmit) return;
+            }
+
+            // Calculate Score
+            let score = 0;
+            userAnswers.forEach((ans, idx) => {
+                if (ans === questions[idx].correctIndex) score++;
+            });
+
+            isReviewMode = true;
+            document.getElementById('scoreText').innerText = score;
+            
+            // Update Submit button
+            const subBtn = document.getElementById('submitBtn');
+            subBtn.innerText = "Xem Bảng Điểm";
+            subBtn.classList.remove('bg-white', 'text-blue-600');
+            subBtn.classList.add('bg-green-500', 'text-white', 'hover:bg-green-600');
+
+            renderResultDetails();
+            document.getElementById('resultModal').classList.remove('hidden');
+            renderQuestion(); // Re-render current question with review UI
+        }
+
+        function renderResultDetails() {
+            const detailsDiv = document.getElementById('resultDetails');
+            let html = '';
+            
+            questions.forEach((q, idx) => {
+                const uAns = userAnswers[idx];
+                const cAns = q.correctIndex;
+                const isCorrect = uAns === cAns;
+                
+                html += `
+                    <div class="p-3 bg-white border rounded-lg flex items-center justify-between cursor-pointer hover:bg-slate-50 transition" onclick="jumpToReview(${idx})">
+                        <div class="font-medium text-slate-700">Câu ${q.num}</div>
+                        <div class="flex items-center gap-4 text-sm">
+                            ${uAns !== null ? `
+                                <span class="text-slate-500">Đã chọn: <span class="font-bold ${isCorrect ? 'text-green-600' : 'text-red-600'}">${labels[uAns]}</span></span>
+                            ` : `<span class="text-orange-500 italic">Bỏ trống</span>`}
+                            <span class="text-slate-500">Đáp án: <span class="font-bold text-green-600">${labels[cAns]}</span></span>
+                            <span>${isCorrect ? '✅' : '❌'}</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            detailsDiv.innerHTML = html;
+        }
+
+        function jumpToReview(idx) {
+            currentIndex = idx;
+            closeModalAndReview();
+            renderQuestion();
+        }
+
+        function closeModalAndReview() {
+            document.getElementById('resultModal').classList.add('hidden');
+        }
+
+    </script>
+</body>
+</html>
